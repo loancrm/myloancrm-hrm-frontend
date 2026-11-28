@@ -17,6 +17,12 @@ export interface OfficePayrollPolicy {
   /** Full months to wait after joining month (joining month never counted) */
   casualLeaveAfterMonths: number;
   professionalTaxTiers: ProfessionalTaxTier[];
+  /** When true, leaves taken after leavesCutoffDate in a month are treated as unpaid */
+  lateLeaveUnpaidEnabled: boolean;
+  /** Day of month after which leaves become unpaid (default 15) */
+  leavesCutoffDate: number;
+  /** Penalty multiplier per extra absent day (e.g. 1 = 1 day, 1.5 = 1 day + half day, 2 = 2 days) */
+  extraLeavePenaltyMultiplier: number;
 }
 
 export interface PayrollPeriodRange {
@@ -53,6 +59,9 @@ export class OfficePayrollPolicyService {
     payrollCycleStartDay: 26,
     casualLeavesPerMonth: 1,
     casualLeaveAfterMonths: 3,
+    lateLeaveUnpaidEnabled: false,
+    leavesCutoffDate: 15,
+    extraLeavePenaltyMultiplier: 1,
     professionalTaxTiers: [
       { minSalary: 20001, taxAmount: 200 },
       { minSalary: 15001, taxAmount: 150 },
@@ -102,6 +111,20 @@ export class OfficePayrollPolicyService {
       professionalTaxTiers: this.normalizeProfessionalTaxTiers(
         settings?.professionalTaxConfig ?? settings?.professionalTaxTiers
       ),
+      lateLeaveUnpaidEnabled:
+        settings?.lateLeaveUnpaidEnabled === 1 ||
+        settings?.lateLeaveUnpaidEnabled === true ||
+        settings?.lateLeaveUnpaidEnabled === '1'
+          ? true
+          : false,
+      leavesCutoffDate: (() => {
+        const v = Number(settings?.leavesCutoffDate);
+        return Number.isFinite(v) && v >= 1 && v <= 28 ? Math.floor(v) : this.defaults.leavesCutoffDate;
+      })(),
+      extraLeavePenaltyMultiplier: (() => {
+        const v = Number(settings?.extraLeavePenaltyMultiplier);
+        return Number.isFinite(v) && v >= 0.5 ? v : this.defaults.extraLeavePenaltyMultiplier;
+      })(),
     };
   }
 

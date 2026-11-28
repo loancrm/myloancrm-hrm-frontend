@@ -778,6 +778,74 @@
               </small>
             </div>
 
+            <div class="col-md-12 mb-3 mt-4">
+              <h6 class="mb-3">Late Leave Unpaid Policy</h6>
+            </div>
+            <div class="col-md-12 mb-3">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="lateLeaveUnpaidEnabled"
+                  formControlName="lateLeaveUnpaidEnabled"
+                />
+                <label class="form-check-label" for="lateLeaveUnpaidEnabled">
+                  Enable Late Leave Unpaid Policy (default: OFF)
+                </label>
+              </div>
+              <small class="text-muted d-block mt-1">
+                When enabled, leaves taken after the cutoff date in a month are
+                treated as unpaid leave — even if the employee has casual leave
+                balance remaining.
+              </small>
+            </div>
+            <div
+              class="col-md-4 mb-3"
+              *ngIf="officePayrollForm.get('lateLeaveUnpaidEnabled')?.value"
+            >
+              <label for="leavesCutoffDate"
+                >Leave Cutoff Date <sup class="text-danger">*</sup></label
+              >
+              <input
+                pInputText
+                id="leavesCutoffDate"
+                type="number"
+                min="1"
+                max="28"
+                formControlName="leavesCutoffDate"
+                class="w-100"
+              />
+              <small class="text-muted"
+                >Default 15. Leaves taken after this day of the month are
+                unpaid.</small
+              >
+            </div>
+            <div
+              class="col-md-4 mb-3"
+              *ngIf="officePayrollForm.get('lateLeaveUnpaidEnabled')?.value"
+            >
+              <label for="extraLeavePenaltyMultiplier"
+                >Extra Leave Penalty Multiplier
+                <sup class="text-danger">*</sup></label
+              >
+              <input
+                pInputText
+                id="extraLeavePenaltyMultiplier"
+                type="number"
+                min="0.5"
+                max="10"
+                step="0.5"
+                formControlName="extraLeavePenaltyMultiplier"
+                class="w-100"
+              />
+              <small class="text-muted d-block mt-1">
+                Days of salary deducted per extra absent day beyond the
+                allowance. Example: <strong>1</strong> = 1 day cut,
+                <strong>1.5</strong> = 1 day + half day cut,
+                <strong>2</strong> = 2 day cut. Minimum 0.5.
+              </small>
+            </div>
+
             <div class="col-md-12 mb-3 mt-3">
               <h6 class="mb-3">IP Address Restriction</h6>
             </div>

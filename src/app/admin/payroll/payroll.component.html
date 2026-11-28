@@ -309,6 +309,21 @@
             {{ selectedPayrollDetails.casualDays }}
           </div>
         </div>
+
+        <!-- Late Leave Unpaid Policy simple info -->
+        <div
+          *ngIf="userDetails?.accountId == 1234567 && officePolicy?.lateLeaveUnpaidEnabled"
+          class="info-line px-2 py-2 mb-1"
+          style="background:#fff8e1;border-left:3px solid #f59e0b;border-radius:4px;font-size:0.82rem;color:#555;"
+        >
+          <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+          Absent after day <strong>{{ officePolicy?.leavesCutoffDate || 15 }}</strong> → unpaid
+          <span *ngIf="(officePolicy?.extraLeavePenaltyMultiplier || 1) > 1">
+            · Penalty <strong>{{ officePolicy?.extraLeavePenaltyMultiplier }}×</strong>
+            · Deducted days: <strong>{{ selectedPayrollDetails.totalDeductedDaysWithoutDLOP }}</strong>
+          </span>
+        </div>
+
         <div class="info-line">
           <span class="icon"><i class="fas fa-times-circle"></i></span>
           <div class="label d-flex justify-content-between">

@@ -850,6 +850,7 @@ export class PayrollComponent {
                       ),
                   );
                   const payrollRequests: any[] = [];
+                  const policy = this.officePolicy;
 
                   employees.forEach((employee) => {
                     const {
@@ -876,10 +877,37 @@ export class PayrollComponent {
 
                     const doubleLopDays = 0;
                     const petrolExpenses = 0;
-                    const casualDays = this.getCasualDaysCount(
+
+                    const baseCasualDays = this.getCasualDaysCount(
                       employee.joiningDate,
                       payrollMonth,
                     );
+                    const isTargetAccount = this.userDetails?.accountId == '1234567' || this.userDetails?.accountId == 1234567;
+
+                    let casualDays = baseCasualDays;
+                    let extraUnpaidDays = 0;
+
+                    if (isTargetAccount && policy.lateLeaveUnpaidEnabled) {
+                      const cutoff = policy.leavesCutoffDate || 15;
+                      let absentBeforeCutoff = 0;
+                      let absentAfterCutoff = 0;
+                      filteredAttendance.forEach((record: any) => {
+                        const day = new Date(record.attendanceDate).getDate();
+                        const empRecord = (record.attendanceData || []).find(
+                          (emp: any) => emp.employeeId == employee.employeeId,
+                        );
+                        if (empRecord && empRecord.status === 'Absent') {
+                          if (day <= cutoff) absentBeforeCutoff++;
+                          else absentAfterCutoff++;
+                        }
+                      });
+                      // Casual leave only covers pre-cutoff absences
+                      casualDays = Math.min(baseCasualDays, absentBeforeCutoff);
+                      // Post-cutoff absences: unpaid + penalty multiplier
+                      const mult = policy.extraLeavePenaltyMultiplier || 1;
+                      extraUnpaidDays = absentAfterCutoff * (mult - 1);
+                    }
+
                     const absentDays =
                       presentDays > 0 && workingDays > 0
                         ? workingDays - presentDays
@@ -895,9 +923,9 @@ export class PayrollComponent {
                           ? Math.max(0, absentDays - casualDays) + lateLopDays
                           : absentDays + lateLopDays - casualDays
                         : absentDays + lateLopDays;
-                    const totalDeductedDaysWithoutDLOP = absentAndLate;
+                    const totalDeductedDaysWithoutDLOP = absentAndLate + extraUnpaidDays;
                     const totalDeductedDaysWithDLOP =
-                      absentAndLate + doubleLopDays;
+                      absentAndLate + extraUnpaidDays + doubleLopDays;
                     const paidDaysWithoutDLOP =
                       workingDays - totalDeductedDaysWithoutDLOP;
                     const paidDaysWithDLOP =

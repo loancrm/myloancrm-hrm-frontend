@@ -180,6 +180,15 @@ export class SettingsComponent implements OnInit {
         defaults.casualLeaveAfterMonths,
         [Validators.required, Validators.min(0), Validators.max(60)],
       ],
+      lateLeaveUnpaidEnabled: [defaults.lateLeaveUnpaidEnabled],
+      leavesCutoffDate: [
+        defaults.leavesCutoffDate,
+        [Validators.required, Validators.min(1), Validators.max(28)],
+      ],
+      extraLeavePenaltyMultiplier: [
+        defaults.extraLeavePenaltyMultiplier,
+        [Validators.required, Validators.min(0.5), Validators.max(10)],
+      ],
     });
 
     this.branchForm = this.formBuilder.group({
@@ -418,6 +427,9 @@ export class SettingsComponent implements OnInit {
       ipRestrictionEnabled: formValue.ipRestrictionEnabled ? 1 : 0,
       casualLeavesPerMonth: Number(formValue.casualLeavesPerMonth),
       casualLeaveAfterMonths: Number(formValue.casualLeaveAfterMonths),
+      lateLeaveUnpaidEnabled: formValue.lateLeaveUnpaidEnabled ? 1 : 0,
+      leavesCutoffDate: Number(formValue.leavesCutoffDate),
+      extraLeavePenaltyMultiplier: Number(formValue.extraLeavePenaltyMultiplier),
       professionalTaxConfig:
         this.officePayrollPolicyService.toProfessionalTaxStorageJson(
           this.professionalTaxTiers,
